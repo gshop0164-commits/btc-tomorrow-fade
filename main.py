@@ -32,6 +32,15 @@ CATALYST = (
 )
 
 
+def validate_call(call: str) -> None:
+    """Gate-check the call the way the house scorer will: UTF-8 text,
+    1-400 chars, two sentences, direction + catalyst + invalidation."""
+    assert 1 <= len(call) <= 400, f"call length {len(call)} out of gate range"
+    sentences = [s for s in call.split(".") if s.strip()]
+    assert len(sentences) == 2, f"expected 2 sentences, got {len(sentences)}"
+    assert "$" in call and "dead if" in call, "call must name a price and an invalidation"
+
+
 def build_call() -> str:
     """Assemble the two-sentence call from the level table."""
     sentence_one = (
@@ -46,8 +55,7 @@ def build_call() -> str:
 
 def main() -> None:
     call = build_call()
-    assert 1 <= len(call) <= 400, f"call length {len(call)} out of gate range"
-    assert call.count(".") >= 2, "call must carry two sentences"
+    validate_call(call)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as fh:
         fh.write(call)
